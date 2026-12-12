@@ -85,7 +85,7 @@ export const RULES = {
     "Only a price recorded in a feed round counts. A brief spike between two rounds does not.",
   ],
   attested: [
-    "The team's multisig wallet reports the outcome with propose(outcome, sourceUrl). YES may be proposed as soon as the source is published. NO may be proposed only after the deadline.",
+    "A team wallet with a single key reports the outcome with propose(outcome, sourceUrl). YES may be proposed as soon as the source is published. NO may be proposed only after the deadline.",
     "For the next two hours the reporter can call cancel() to withdraw a wrong report.",
     "After two hours anyone calls finalize().",
   ],

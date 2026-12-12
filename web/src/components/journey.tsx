@@ -118,7 +118,7 @@ function useStepDetail(j: JourneyState) {
           ),
         }
       : {
-          body: "You need $5 to $10 of USDC on Base and a little ETH for gas. Once it is in this wallet, this step ticks itself off.",
+          body: "You need about $1 of USDC on Base and a little ETH for gas. Once it is in this wallet, this step ticks itself off.",
           action: null,
         };
   if (key === "buy")

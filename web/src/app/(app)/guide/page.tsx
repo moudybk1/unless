@@ -18,7 +18,7 @@ function Steps({ m }: { m: MarketView }) {
           {NETWORK === "sepolia" && " Gas is paid in Base Sepolia ETH from any Base Sepolia faucet."}
         </>
       ) : (
-        "You need $5 to $10 of USDC on Base and a little ETH for gas. Unless is not available to US residents."
+        "You need about $1 of USDC on Base and a little ETH for gas. Unless is not available to US residents."
       ),
     },
     {
@@ -35,9 +35,11 @@ function Steps({ m }: { m: MarketView }) {
           <Link href={`/markets/${m.id}/trade`} className="font-medium text-cobalt underline">
             Market {m.id} → Trade
           </Link>
-          , pick <strong>If YES</strong> or <strong>If NO</strong>, enter 10 USDC and check what you hold under each
-          outcome. The first time, approve USDC, then press Buy. If the event does not happen, you can redeem your
-          USDC. If it does, you bought at the YES market price.
+          , pick <strong>If YES</strong> or <strong>If NO</strong>, enter {IS_SANDBOX ? "10" : "0.10"} USDC and check what
+          you hold under each outcome.
+          {!IS_SANDBOX && " The pools are small, so the form caps one trade at 2% of the pool."} The first time, approve
+          USDC, then press Buy. If the event does not happen, you can redeem your USDC. If it does, you bought at the YES
+          market price.
         </>
       ),
     },

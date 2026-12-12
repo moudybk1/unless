@@ -93,7 +93,7 @@ const FAQ: [string, string][] = [
   ],
   [
     "Who decides the outcome?",
-    "MSTRc resolves from Chainlink BTC/USD feed rounds, and anyone can make the call. NVDAc and TSLAc are reported by the team's multisig, which has two hours to cancel a wrong report before anyone can finalize it.",
+    "MSTRc resolves from Chainlink BTC/USD feed rounds, and anyone can make the call. NVDAc and TSLAc are reported by a team wallet, which has two hours to cancel a wrong report before anyone can finalize it.",
   ],
   ["What if nobody resolves a market?", RULES.void],
   [

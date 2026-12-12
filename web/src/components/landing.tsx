@@ -224,7 +224,7 @@ function Bento({ market, delay }: { market: MarketView; delay: number }) {
         <p className="mt-auto pt-6 text-sm leading-relaxed text-ink-2">
           {meta.path === "price"
             ? "Anyone can make the call with a qualifying feed round."
-            : "Reported by the team's multisig, with two hours to cancel a wrong report."}
+            : "Reported by a team wallet, with two hours to cancel a wrong report."}
         </p>
       </div>
       <div style={at(5)} className={`${cell} rise bg-cobalt-pale md:col-span-2`}>
@@ -373,7 +373,7 @@ export function MarketTable() {
       </div>
       <p className="mt-4 max-w-[72ch] px-3 text-xs leading-relaxed text-mist">
         Current YES and NO pool prices from Uniswap v4; the gap uses 15-minute averages. MSTRc resolves from a
-        Chainlink feed. NVDAc and TSLAc are reported by the team&apos;s multisig.
+        Chainlink feed. NVDAc and TSLAc are reported by a team wallet.
       </p>
     </div>
   );

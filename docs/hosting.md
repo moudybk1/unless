@@ -63,4 +63,5 @@ journalctl -u unless-keeper -f
 - The domain opens the app.
 - A direct call to the server is refused with a 403:
   `curl -k --resolve <domain>:443:<server> https://<domain>/`
-- From a US address, `/markets` shows "Not available in your region".
+- From a US address, `/markets` shows "Not available in your region". On the server this prints 451:
+  `curl -s -o /dev/null -w '%{http_code}\n' -H 'cf-ipcountry: US' -H 'X-Forwarded-Proto: https' http://127.0.0.1:3500/markets`
