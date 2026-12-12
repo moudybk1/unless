@@ -7,6 +7,14 @@ in only one of those cases.
 You can try it at [unlesss.fun](https://unlesss.fun), where three markets are live on Base mainnet. The
 contracts are unaudited and the pools are small, so treat it as a working prototype.
 
+The trading pages are closed to visitors in the United States, so the screenshots below show them.
+
+![The trade form for buying MSTRc only if YES, with what you hold under each outcome](docs/img/trade.png)
+
+| The three live markets | One market |
+| --- | --- |
+| ![The markets list with a YES and a NO price for each stock](docs/img/markets.png) | ![The MSTRc market page](docs/img/market.png) |
+
 ## How it works
 
 Every market asks one yes-or-no question and holds one stock token. Market 1 asks whether the Chainlink
@@ -61,7 +69,7 @@ MSTRc, NVDAc and TSLAc are Coinbase's tokenized stocks on Base. They have 8 deci
 | `contracts/` | The Solidity contracts, their fork tests and the deploy scripts, built with Foundry on Uniswap v4 |
 | `web/` | The website, the app and the keeper, built with Next.js 15, wagmi and viem |
 | `deploy/` | systemd units, the Caddy site and the script that ships `web/` to a server |
-| `docs/` | How to deploy the contracts and host the app |
+| `docs/` | How to deploy the contracts and host the app, and the screenshots above |
 | `sandbox.sh` | Starts a local fork of Base and deploys everything to it |
 
 ## Run it locally
