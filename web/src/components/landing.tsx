@@ -40,16 +40,22 @@ export function NavMenu({ sections }: { sections: readonly (readonly [string, st
   const close = () => menu.current?.hidePopover();
   return (
     <>
-      <button type="button" popoverTarget="nav-menu" aria-label="Menu" className="pill pill-sm pill-line !px-3 lg:hidden">
-        <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden>
-          <path d="M0 1h16M0 6h16M0 11h16" stroke="currentColor" strokeWidth="1.5" />
+      {/* A plain icon button: the dark pill beside it is the bar's one action. */}
+      <button
+        type="button"
+        popoverTarget="nav-menu"
+        aria-label="Menu"
+        className="grid size-11 place-items-center rounded-full text-ink transition-colors hover:bg-ink/[0.06] lg:hidden"
+      >
+        <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden>
+          <path d="M1 1.5h16M1 10.5h16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       </button>
       <div
         ref={menu}
         id="nav-menu"
         popover="auto"
-        className="fixed inset-auto left-1/2 top-[76px] m-0 w-[min(calc(100vw-20px),24rem)] -translate-x-1/2 rounded-panel border border-line-soft bg-paper p-2 text-ink shadow-lift lg:hidden"
+        className="fixed inset-auto left-1/2 top-[70px] m-0 sm:top-[76px] w-[min(calc(100vw-20px),24rem)] -translate-x-1/2 rounded-panel border border-line-soft bg-paper p-2 text-ink shadow-lift lg:hidden"
       >
         <nav aria-label="Sections">
           <ul>

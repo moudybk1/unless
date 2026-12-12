@@ -155,11 +155,13 @@ export default function Home() {
     <>
       <Motion />
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-2.5">
-        <div className="nav-drop pointer-events-auto relative flex h-[66px] w-full max-w-max items-center gap-4 rounded-b-panel sm:gap-8 bg-alabaster px-4 pt-2.5 shadow-[0_14px_30px_-18px_rgb(11_18_32/0.35)] sm:px-5">
+        {/* Phones: a full-width bar like the app's, logo left and actions right. From 640px: the tab cut
+            from the hero card's top edge, after the reference. */}
+        <div className="nav-drop pointer-events-auto relative flex h-[60px] w-full items-center gap-4 rounded-b-panel bg-alabaster pl-4 pr-2 shadow-[0_14px_30px_-18px_rgb(11_18_32/0.35)] sm:h-[66px] sm:max-w-max sm:gap-8 sm:px-5 sm:pt-2.5">
           {/* Concave corners where the bar meets the hero card. */}
-          <span aria-hidden className="absolute -left-5 top-2.5 size-5 transition-opacity [[data-scrolled]_&]:opacity-0 bg-[radial-gradient(circle_at_0_100%,transparent_19.5px,var(--color-alabaster)_20px)]" />
-          <span aria-hidden className="absolute -right-5 top-2.5 size-5 transition-opacity [[data-scrolled]_&]:opacity-0 bg-[radial-gradient(circle_at_100%_100%,transparent_19.5px,var(--color-alabaster)_20px)]" />
-          <Logo tone="light" className="[&_img]:h-7" />
+          <span aria-hidden className="absolute -left-5 top-2.5 hidden size-5 transition-opacity [[data-scrolled]_&]:opacity-0 bg-[radial-gradient(circle_at_0_100%,transparent_19.5px,var(--color-alabaster)_20px)] sm:block" />
+          <span aria-hidden className="absolute -right-5 top-2.5 hidden size-5 transition-opacity [[data-scrolled]_&]:opacity-0 bg-[radial-gradient(circle_at_100%_100%,transparent_19.5px,var(--color-alabaster)_20px)] sm:block" />
+          <Logo tone="light" className="[&_img]:h-6 sm:[&_img]:h-7" />
           <nav aria-label="Sections" className="hidden items-center gap-7 text-sm font-medium text-ink lg:flex">
             {SECTIONS.map(([href, label]) => (
               <a key={href} className="hover:underline" href={href}>
@@ -167,11 +169,11 @@ export default function Home() {
               </a>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2 text-ink">
-            <NavMenu sections={SECTIONS} />
+          <div className="ml-auto flex items-center gap-1 text-ink sm:gap-2">
             <Link href={`${APP_URL}/markets`} className="pill pill-sm pill-dark">
               Launch app
             </Link>
+            <NavMenu sections={SECTIONS} />
           </div>
         </div>
       </header>
