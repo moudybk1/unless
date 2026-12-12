@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import { IS_DEPLOYED, IS_LOCAL, NETWORK } from "@/lib/chain";
 import { amount, countdown, usd, utc } from "@/lib/format";
 import { useBalances, useChainNow, useMarkets } from "@/lib/hooks";
-import { marketMeta } from "@/lib/markets";
+import { marketMeta, RULES } from "@/lib/markets";
 import { STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/math";
 import type { Impact, MarketView } from "@/lib/reads";
 import { Landscape } from "./art";
@@ -31,6 +31,13 @@ export function PageHead({ label, title, children }: { label: string; title: str
 export const BANNER = (
   <div className="absolute inset-0 -z-10">
     <Landscape crop="0 300 1440 900" align="xMidYMid" className="size-full" />
+  </div>
+);
+
+// The same valley cropped to its sky: room for a left-aligned title, the hills only along the bottom.
+export const SKY_BANNER = (
+  <div className="absolute inset-0 -z-10">
+    <Landscape crop="0 180 1440 1000" align="xMidYMin" className="size-full" />
   </div>
 );
 
@@ -127,8 +134,6 @@ export function MarketHeader({ market }: { market: MarketView }) {
   const question = useQuestion(market);
   const status = marketStatus(market, now);
   const base = `/markets/${market.id}`;
-  // Only the overview gets the full banner; the action pages keep the form near the top.
-  const compact = path !== base;
   // On phones the tabs scroll sideways and the last ones start out of view: centre the current one.
   const tabs = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -145,38 +150,40 @@ export function MarketHeader({ market }: { market: MarketView }) {
     no: "Resolved NO. NO tokens redeem 1:1.",
     void: "Void. Every token redeems for half of its collateral.",
   };
+  const frosted = "border-ink/20 bg-paper/75 text-ink backdrop-blur";
+  // One header for every tab, so switching tabs never moves the tabs or the title.
   return (
     <div className={`${page} pt-6`}>
-      <div className="grain relative isolate overflow-hidden rounded-frame px-5 pb-5 pt-5 sm:px-8 sm:pb-6 sm:pt-7">
-        {BANNER}
+      <header className="grain relative isolate overflow-hidden rounded-frame px-5 pb-5 pt-5 sm:px-8 sm:pb-6 sm:pt-6">
+        {SKY_BANNER}
         <Link href="/markets" className="pill pill-sm bg-paper/80 text-ink backdrop-blur hover:bg-paper">
           <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden>
             <path d="M14 5H2M5.5 1 1.5 5l4 4" stroke="currentColor" strokeWidth="1.5" />
           </svg>
           All markets
         </Link>
-        <div className="mx-auto mt-2 max-w-[46rem] text-center sm:-mt-4">
-          <p className="eyebrow text-ink-2">
-            Market {market.id} · {meta.company}
-          </p>
-          <h1 className={`display mt-3 ${compact ? "text-[clamp(2.75rem,5.5vw,4.25rem)]" : "text-[clamp(3.25rem,8vw,6.5rem)]"}`}>
-            {meta.symbol}
-          </h1>
-          <p className={`mx-auto mt-4 max-w-[52ch] text-[clamp(1rem,1.4vw,1.125rem)] leading-relaxed ${compact ? "hidden sm:block" : ""}`}>
-            {question}
-          </p>
-          {meta.path === "attested" && !compact && (
-            <p className="mt-2 text-sm text-ink-2">The team reports the outcome of this market.</p>
-          )}
-          <p className="tag mt-5 border-ink/30 bg-paper/70 text-ink backdrop-blur">
-            {status.key === "open" && <span className="pulse" aria-hidden />}
-            <span className={status.key === "open" ? "num" : ""}>{statusText[status.key]}</span>
-          </p>
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 sm:mt-7">
+          <div className="min-w-0 max-w-[46rem]">
+            <h1 className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="display text-[2.75rem] sm:text-[3.5rem]">{meta.symbol}</span>
+              <span className="font-sans text-[15px] font-medium tracking-normal text-ink-2">
+                {meta.company} · Market {market.id}
+              </span>
+            </h1>
+            <p className="mt-3 max-w-[60ch] text-base leading-snug sm:text-[17px]">{question}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <p className={`tag ${frosted}`}>
+              {status.key === "open" && <span className="pulse" aria-hidden />}
+              <span className={status.key === "open" ? "num" : ""}>{statusText[status.key]}</span>
+            </p>
+            <p className={`tag ${frosted}`}>{meta.path === "attested" ? "Reported by the team" : "Resolves from Chainlink"}</p>
+          </div>
         </div>
         <nav
           ref={tabs}
           aria-label="Market"
-          className={`mx-auto flex w-fit max-w-full ${compact ? "mt-8 sm:mt-10" : "mt-16 sm:mt-24"} gap-1 overflow-x-auto rounded-full bg-paper/90 p-1 [scrollbar-width:none] shadow-[0_14px_30px_-18px_rgb(11_18_32/0.45)] backdrop-blur`}
+          className="mt-6 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-paper/90 p-1 [scrollbar-width:none] shadow-[0_14px_30px_-18px_rgb(11_18_32/0.45)] backdrop-blur sm:mt-7"
         >
           {TABS.map(([suffix, label]) => {
             const href = base + suffix;
@@ -200,8 +207,40 @@ export function MarketHeader({ market }: { market: MarketView }) {
             );
           })}
         </nav>
-      </div>
+      </header>
     </div>
+  );
+}
+
+/**
+ * A market's resolution rules, each led by the outcome it settles, then the void rule. The tags sit
+ * in their own column when the list has room for it and above the text when it does not.
+ */
+export function RulesList({ kind }: { kind: MarketView["resolverKind"] }) {
+  // Only the price path names an outcome per rule; without those the tag column would stand empty.
+  const columns = RULES[kind].some((r) => /^(YES|NO): /.test(r));
+  return (
+    <ul className="@container divide-y divide-line-soft text-[15px] leading-relaxed">
+      {[...RULES[kind], RULES.void].map((r) => {
+        const [, tag, text] = r.match(/^(YES|NO): (.*)$/) ?? (r === RULES.void ? [r, "Void", r] : [r, "", r]);
+        return (
+          <li key={r} className={`grid gap-x-4 gap-y-1.5 py-3 ${columns ? "@md:grid-cols-[4.5rem_minmax(0,1fr)]" : ""}`}>
+            {tag && (
+              <span>
+                <span
+                  className={`badge h-6 px-2.5 text-xs ${
+                    tag === "YES" ? "border-cobalt text-cobalt" : tag === "NO" ? "border-ink text-ink" : "text-ink-2"
+                  }`}
+                >
+                  {tag}
+                </span>
+              </span>
+            )}
+            <span className={`max-w-[68ch] text-ink-2 ${columns ? "@md:col-start-2" : ""}`}>{text[0].toUpperCase() + text.slice(1)}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -217,7 +256,18 @@ export function Arrow({ className = "" }: { className?: string }) {
  * The market's one decision, as two outcome fields: Cobalt for YES, Obsidian for NO. Each opens the
  * trade form with that outcome chosen. Once trading has stopped they show the prices without a link.
  */
-export function SideChoice({ market, impact, open }: { market: MarketView; impact?: Impact; open: boolean }) {
+export function SideChoice({
+  market,
+  impact,
+  open,
+  compact,
+}: {
+  market: MarketView;
+  impact?: Impact;
+  open: boolean;
+  /** Shorter cells without the ticker, for a market card in a row of three. */
+  compact?: boolean;
+}) {
   const sides = [
     { o: "yes", lead: "If it happens", price: impact?.yes.price, tone: "on-cobalt bg-cobalt text-white hover:bg-cobalt-ink" },
     { o: "no", lead: "If it does not", price: impact?.no.price, tone: "on-dark bg-obsidian text-alabaster hover:bg-obsidian-2" },
@@ -228,13 +278,18 @@ export function SideChoice({ market, impact, open }: { market: MarketView; impac
         const body = (
           <>
             <span className="text-sm opacity-80">{x.lead}</span>
-            <span className="num mt-auto pt-6 text-[clamp(1.5rem,2.6vw,2.25rem)] font-medium leading-none tracking-[-0.04em]">
+            <span
+              className={`num mt-auto font-medium leading-none tracking-[-0.04em] ${
+                compact ? "pt-4 text-[1.75rem]" : "pt-6 text-[clamp(1.5rem,2.6vw,2.25rem)]"
+              }`}
+            >
               {usd(x.price)}
             </span>
             <span className="mt-4 flex items-center justify-between gap-2 text-[15px] font-medium">
               {open ? (
                 <span>
-                  Buy<span className="hidden sm:inline"> {market.symbol}</span> if {x.o.toUpperCase()}
+                  Buy<span className={compact ? "hidden" : "hidden sm:inline"}> {market.symbol}</span> if{" "}
+                  {x.o.toUpperCase()}
                 </span>
               ) : (
                 `${x.o.toUpperCase()} pool price`
@@ -243,7 +298,9 @@ export function SideChoice({ market, impact, open }: { market: MarketView; impac
             </span>
           </>
         );
-        const cls = `group flex min-h-[10rem] flex-col rounded-panel p-4 transition-colors duration-200 sm:p-5 ${x.tone}`;
+        const cls = `group flex flex-col rounded-panel p-4 transition-colors duration-200 ${
+          compact ? "min-h-[8.5rem]" : "min-h-[10rem] sm:p-5"
+        } ${x.tone}`;
         return open ? (
           <Link key={x.o} href={`/markets/${market.id}/trade?outcome=${x.o}`} className={cls}>
             {body}

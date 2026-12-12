@@ -4,12 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import type { PublicClient } from "viem";
 import { usePublicClient } from "wagmi";
-import { SideChoice, WithMarket } from "@/components/app";
+import { RulesList, WithMarket } from "@/components/app";
 import { ImpactCard, marketStatus } from "@/components/ImpactCard";
 import { AddressLink, Facts } from "@/components/ui";
 import { amount, usd, utc } from "@/lib/format";
 import { useChainNow, useHistory, useImpact } from "@/lib/hooks";
-import { marketMeta, RULES } from "@/lib/markets";
+import { marketMeta } from "@/lib/markets";
 import { STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/math";
 import type { TokenData } from "@/lib/tokens";
 import { IS_SANDBOX } from "@/lib/chain";
@@ -95,42 +95,29 @@ function Overview({ market: m }: { market: MarketView }) {
   });
   const token = coinbase?.[m.symbol];
   const reserves = (p: "yes" | "no") =>
-    impact
-      ? `${amount(impact[p].stockReserve, STOCK_DECIMALS, 2)} ${m.symbol} · ${amount(impact[p].usdcReserve, USDC_DECIMALS, 0)} USDC`
-      : "—";
+    impact ? (
+      <span className="num block text-[13px] leading-snug">
+        {amount(impact[p].stockReserve, STOCK_DECIMALS, 2)} {m.symbol}
+        <span className="block text-ink-2">{amount(impact[p].usdcReserve, USDC_DECIMALS, 0)} USDC</span>
+      </span>
+    ) : (
+      "—"
+    );
+  const mono = (v: string) => <span className="num text-[13px]">{v}</span>;
+  const multi = multiplier ?? token?.multiplier;
 
   return (
-    <div className="grid items-start gap-3 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+    <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-4">
       <div className="space-y-3 lg:space-y-4">
-        <section aria-labelledby="choose-side" className="card p-3 sm:p-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-2 pb-4 pt-2 sm:px-3">
-            <h2 id="choose-side" className="text-2xl leading-tight">
-              {open ? "Choose your side" : "Pool prices"}
-            </h2>
-            <p className="text-sm text-ink-2">
-              {open ? "You hold the stock only if your side is the outcome." : "Trading has stopped for this market."}
-            </p>
-          </div>
-          <SideChoice market={m} impact={impact} open={open} />
-          {open && (
-            <p className="px-2 pb-1 pt-4 text-sm text-ink-2 sm:px-3">
-              Want to earn fees instead?{" "}
-              <Link href={`/markets/${m.id}/liquidity`} className="font-medium text-ink underline">
-                Add liquidity to both pools
-              </Link>
-              .
-            </p>
-          )}
-        </section>
-        <ImpactCard market={m} heading={false} />
+        <ImpactCard market={m} heading={false} trade />
 
         <section className="card p-5 sm:p-6">
-          <h2 className="text-2xl leading-tight">Pool prices over time</h2>
+          <h2 className="text-[1.375rem] leading-tight">Pool prices over time</h2>
           <div className="mt-4">
             {history && history.length > 0 && impact ? (
               <PriceChart points={history} now={impact.blockTime} />
             ) : (
-              <p className="text-sm leading-relaxed text-ink-2">
+              <p className="note px-4 py-3.5 text-sm leading-relaxed text-ink-2">
                 {history
                   ? "No swaps yet. Both pools opened at the reference price, and the chart starts with the first trade."
                   : historyFailed
@@ -142,60 +129,49 @@ function Overview({ market: m }: { market: MarketView }) {
         </section>
 
         <section className="card p-5 sm:p-6">
-          <h2 className="text-2xl leading-tight">How this market resolves</h2>
-          <ul className="mt-3 max-w-[70ch] space-y-3 text-[15px] leading-relaxed text-ink-2">
-            {RULES[m.resolverKind].map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-            <li>{RULES.void}</li>
-          </ul>
-          <ul className="mt-4 max-w-[70ch] space-y-2 border-t border-line-soft pt-4 text-[15px] leading-relaxed">
+          <h2 className="text-[1.375rem] leading-tight">How this market resolves</h2>
+          <div className="mt-3">
+            <RulesList kind={m.resolverKind} />
+          </div>
+          <div className="note mt-3 space-y-1.5 px-4 py-3.5 text-sm leading-relaxed">
             {meta.notes.map((n) => (
-              <li key={n}>{n}</li>
+              <p key={n}>{n}</p>
             ))}
-          </ul>
-          <Link href={`/markets/${m.id}/resolve`} className="mt-4 inline-block text-sm font-medium text-cobalt underline">
+          </div>
+          <Link href={`/markets/${m.id}/resolve`} className="btn btn-sm btn-outline mt-5">
             Resolution status and actions
           </Link>
         </section>
       </div>
 
-      <div className="space-y-3 lg:space-y-4">
-        <section className="card p-5 sm:p-6">
+      {/* Every reference fact in one column, in three groups. */}
+      <aside className="card divide-y divide-line-soft px-5 sm:px-6">
+        <section className="pb-4 pt-5 sm:pt-6">
           <h2 className="eyebrow text-ink-2">Market</h2>
           <Facts
             rows={[
-              ["Resolution path", meta.pathLabel],
+              ["Resolution", meta.pathLabel],
               ["Outcome source", meta.source],
-              ["Trading freeze", <span key="f" className="num text-[13px]">{utc(m.freezeTime)}</span>],
-              ["Deadline", <span key="d" className="num text-[13px]">{utc(m.deadline)}</span>],
+              ["Trading freeze", mono(utc(m.freezeTime))],
+              ["Deadline", mono(utc(m.deadline))],
               ["Resolver", <AddressLink key="r" address={m.resolver} />],
             ]}
           />
         </section>
-        <section className="card p-5 sm:p-6">
-          <h2 className="eyebrow text-ink-2">{m.symbol} token</h2>
+        <section className="pb-5 pt-5">
+          <h2 className="eyebrow text-ink-2">
+            <span className="normal-case">{m.symbol}</span> token
+          </h2>
           <Facts
             rows={[
               ["Reference price", <span key="p" className="num">{usd(impact?.ref)}</span>],
-              [
-                "Feed updated",
-                <span key="u" className="num text-[13px]">{impact?.refUpdatedAt ? utc(impact.refUpdatedAt) : "—"}</span>,
-              ],
-              [
-                "Coinbase NAV",
-                coinbaseDown ? "Unavailable" : <span key="n" className="num">{usd(token?.navPrice)}</span>,
-              ],
-              [
-                "NAV updated",
-                <span key="nu" className="num text-[13px]">{token?.navUpdatedAt ? utc(token.navUpdatedAt) : "—"}</span>,
-              ],
+              ["Feed updated", mono(impact?.refUpdatedAt ? utc(impact.refUpdatedAt) : "—")],
+              ["Coinbase NAV", coinbaseDown ? "Unavailable" : <span key="n" className="num">{usd(token?.navPrice)}</span>],
+              ["NAV updated", mono(token?.navUpdatedAt ? utc(token.navUpdatedAt) : "—")],
               [
                 "Multiplier",
                 <span key="m" className="num">
-                  {(multiplier ?? token?.multiplier) != null
-                    ? (multiplier ?? token!.multiplier!).toLocaleString("en-US", { maximumFractionDigits: 6 })
-                    : "—"}
+                  {multi != null ? multi.toLocaleString("en-US", { maximumFractionDigits: 6 }) : "—"}
                 </span>,
               ],
               ["Token", <AddressLink key="t" address={m.stock} />],
@@ -208,20 +184,25 @@ function Overview({ market: m }: { market: MarketView }) {
             holidays, are shown for comparison only, and never decide an outcome.
           </p>
         </section>
-        <section className="card p-5 sm:p-6">
+        <section className="pb-5 pt-5 sm:pb-6">
           <h2 className="eyebrow text-ink-2">Pools</h2>
           <Facts
             rows={[
-              ["YES pool reserves", <span key="y" className="num text-[13px]">{reserves("yes")}</span>],
-              ["NO pool reserves", <span key="n" className="num text-[13px]">{reserves("no")}</span>],
+              ["YES pool", reserves("yes")],
+              ["NO pool", reserves("no")],
               ["Fee", <span key="f" className="num">0.15%</span>],
             ]}
           />
           <p className="mt-3 text-xs leading-relaxed text-ink-2">
             Pools are small. A trade moves the price noticeably, so the card is an indication, not a quote.
           </p>
+          {open && (
+            <Link href={`/markets/${m.id}/liquidity`} className="btn btn-sm btn-outline mt-4 w-full">
+              Earn fees: add liquidity
+            </Link>
+          )}
         </section>
-      </div>
+      </aside>
     </div>
   );
 }

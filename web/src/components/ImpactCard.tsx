@@ -133,16 +133,58 @@ export function ImpactScale({ impact }: { impact: Impact }) {
   );
 }
 
-/** One outcome's figure as a flat colour cell: Cobalt for YES, Obsidian for NO, Cyan for the gap. */
-function Readout({ label, value, sub, tone }: { label: string; value: string; sub: string; tone: string }) {
-  return (
-    <div className={`flex min-w-0 flex-col rounded-panel p-3.5 @lg:p-5 ${tone}`}>
+/**
+ * One outcome's figure as a flat colour cell: Cobalt for YES, Obsidian for NO, Cyan for the gap.
+ * With `href` the cell is also the way in: it opens the trade form on that side.
+ */
+function Readout({
+  label,
+  value,
+  sub,
+  tone,
+  href,
+  cta,
+  className = "",
+}: {
+  label: string;
+  value: string;
+  sub: string;
+  tone: string;
+  href?: string;
+  cta?: React.ReactNode;
+  className?: string;
+}) {
+  const body = (
+    <>
       <div className="eyebrow opacity-80">{label}</div>
-      <div className="num mt-3 truncate text-[clamp(1.25rem,2.4vw,2.25rem)] font-medium leading-none tracking-[-0.04em] @lg:mt-5">
+      <div className="num mt-3 truncate text-[clamp(1.375rem,2.4vw,2.25rem)] font-medium leading-none tracking-[-0.04em] @lg:mt-5">
         {value}
       </div>
-      <div className="num mt-2 hidden text-[11px] opacity-75 @md:block">{sub}</div>
-    </div>
+      <div className="num mt-2 text-[11px] opacity-75">{sub}</div>
+      {cta && (
+        <div className="mt-auto flex items-center justify-between gap-2 pt-5 text-sm font-medium">
+          {cta}
+          <svg
+            width="14"
+            height="10"
+            viewBox="0 0 14 10"
+            fill="none"
+            aria-hidden
+            className="shrink-0 transition-transform duration-200 group-hover:translate-x-1"
+          >
+            <path d="M0 5h12M8.5 1l4 4-4 4" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </div>
+      )}
+    </>
+  );
+  const cls = `flex min-w-0 flex-col rounded-panel p-3.5 @lg:p-5 ${tone} ${className}`;
+  return href ? (
+    <Link href={href} className={`group transition-colors duration-200 ${cls}`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
   );
 }
 
@@ -150,17 +192,32 @@ export function ImpactCard({
   market,
   href,
   heading = true,
+  trade,
 }: {
   market: MarketView;
   href?: string;
   /** False on pages that already show the ticker and the question. */
   heading?: boolean;
+  /** While the market is open, the YES and NO cells open the trade form on their side. */
+  trade?: boolean;
 }) {
   const meta = marketMeta(market.id)!;
   const now = useChainNow();
   const { data: impact, isError, refetch } = useImpact(market);
   const question = useQuestion(market);
   const status = marketStatus(market, now);
+  const buy = trade && status.key === "open";
+  const side = (o: "yes" | "no") =>
+    buy
+      ? {
+          href: `/markets/${market.id}/trade?outcome=${o}`,
+          cta: (
+            <span>
+              Buy<span className="hidden @md:inline"> {meta.symbol}</span> if {o.toUpperCase()}
+            </span>
+          ),
+        }
+      : {};
 
   return (
     <article className="card @container overflow-hidden text-ink">
@@ -181,7 +238,7 @@ export function ImpactCard({
               <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-ink">{question}</p>
             </>
           ) : (
-            <h2 className="eyebrow pt-1 text-ink-2">Causal impact card</h2>
+            <h2 className="eyebrow pt-1 text-ink-2">{buy ? "Choose your side" : "Causal impact card"}</h2>
           )}
         </div>
         <div className="flex items-center gap-3">
@@ -205,33 +262,37 @@ export function ImpactCard({
           </div>
         ) : !impact ? (
           <div className="space-y-5" aria-busy="true" aria-label="Reading prices from the chain">
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 @lg:grid-cols-3">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="skeleton h-[104px] !rounded-panel" />
+                <div key={i} className={`skeleton h-[104px] !rounded-panel ${i === 2 ? "col-span-2 @lg:col-span-1" : ""}`} />
               ))}
             </div>
             <div className="skeleton h-[92px]" />
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-3 gap-2">
+            {/* Two outcomes side by side and the gap under them on a narrow card; three across from 32rem. */}
+            <div className="grid grid-cols-2 gap-2 @lg:grid-cols-3">
               <Readout
                 label="If YES"
                 value={usd(impact.yes.price)}
                 sub={`15-min avg ${usd(impact.yes.avg)}`}
-                tone="bg-cobalt text-white"
+                tone={`on-cobalt bg-cobalt text-white ${buy ? "hover:bg-cobalt-ink" : ""}`}
+                {...side("yes")}
               />
               <Readout
                 label="If NO"
                 value={usd(impact.no.price)}
                 sub={`15-min avg ${usd(impact.no.avg)}`}
-                tone="bg-obsidian text-alabaster"
+                tone={`on-dark bg-obsidian text-alabaster ${buy ? "hover:bg-obsidian-2" : ""}`}
+                {...side("no")}
               />
               <Readout
                 label="Gap"
                 value={signedUsd(impact.impactUsd)}
                 sub={`${signedPct(impact.impactPct)} of reference`}
                 tone="bg-cyan text-ink"
+                className="col-span-2 @lg:col-span-1"
               />
             </div>
             <div className="mt-7">

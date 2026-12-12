@@ -215,7 +215,8 @@ export function AmountField({
   max,
   error,
 }: {
-  label: string;
+  /** A ticker inside it keeps its casing: wrap it in `normal-case`. */
+  label: React.ReactNode;
   symbol: string;
   value: string;
   onChange: (v: string) => void;

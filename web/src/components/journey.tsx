@@ -244,53 +244,56 @@ export function Journey({
       </div>
     );
 
+  // One row for the title, the track and the hide button; one well for the step in hand.
   return (
     <section
       aria-labelledby={titleId}
-      className={`card p-5 shadow-[0_50px_90px_-50px_rgb(11_18_32/0.6)] sm:p-7 ${className}`}
+      className={`card p-5 shadow-[0_50px_90px_-50px_rgb(11_18_32/0.6)] sm:p-6 ${className}`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 id={titleId} className="text-[1.5rem] leading-tight sm:text-[1.75rem]">
+      <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
+        <div className="min-w-0 flex-1 lg:max-w-[15rem] lg:flex-none">
+          <h2 id={titleId} className="text-[1.375rem] leading-tight">
             {heading}
           </h2>
           <p className="mt-1 text-sm text-ink-2">
             {done} of {j.steps.length} steps done
           </p>
         </div>
-        <button className="pill pill-sm pill-line text-ink-2 hover:text-ink" onClick={() => setHidden(true)}>
+        <button
+          className="pill pill-sm pill-line order-2 text-ink-2 hover:text-ink lg:order-3"
+          onClick={() => setHidden(true)}
+        >
           Hide guide
         </button>
+        <ol className="order-3 grid w-full grid-cols-5 gap-1.5 pt-1.5 sm:gap-2 lg:order-2 lg:w-auto lg:flex-1">
+          {j.steps.map((s, i) => (
+            <li key={s.key} aria-current={i === j.current ? "step" : undefined}>
+              <div
+                className={`h-1.5 rounded-full transition-colors duration-300 ${
+                  s.done ? "bg-cobalt" : i === j.current ? "bg-ink" : "bg-ink/10"
+                }`}
+              />
+              <p
+                className={`mt-2.5 hidden text-[13px] leading-snug sm:block ${
+                  i === j.current ? "font-medium text-ink" : s.done ? "text-ink" : "text-ink-2"
+                }`}
+              >
+                {s.done && <span className="sr-only">Done: </span>}
+                {s.title}
+              </p>
+            </li>
+          ))}
+        </ol>
       </div>
 
-      <ol className="mt-6 grid grid-cols-5 gap-1.5 sm:gap-2">
-        {j.steps.map((s, i) => (
-          <li key={s.key} aria-current={i === j.current ? "step" : undefined}>
-            <div
-              className={`h-1.5 rounded-full transition-colors duration-300 ${
-                s.done ? "bg-cobalt" : i === j.current ? "bg-ink" : "bg-ink/10"
-              }`}
-            />
-            <p
-              className={`mt-2.5 hidden text-[13px] leading-snug sm:block ${
-                i === j.current ? "font-medium text-ink" : s.done ? "text-ink" : "text-ink-2"
-              }`}
-            >
-              {s.done && <span className="sr-only">Done: </span>}
-              {s.title}
-            </p>
-          </li>
-        ))}
-      </ol>
-
-      <div className="note mt-5 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div className="min-w-0 max-w-[60ch]">
-          <h3 className="flex items-center gap-2 text-lg leading-tight">
+      <div className="note mt-5 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="min-w-0 max-w-[68ch]">
+          <h3 className="flex items-center gap-2 text-[1.0625rem] leading-tight">
             <span className="sr-only">Next step: </span>
             {j.steps[j.current]?.title}
             {j.current < 4 && <Arrow className="text-ink-2" />}
           </h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{detail.body}</p>
+          <p className="mt-1 text-sm leading-relaxed text-ink-2">{detail.body}</p>
         </div>
         {detail.action && <div className="shrink-0">{detail.action}</div>}
       </div>

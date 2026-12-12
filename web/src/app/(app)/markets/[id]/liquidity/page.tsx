@@ -114,9 +114,14 @@ function Liquidity({ market: m }: { market: MarketView }) {
   return (
     <div className="space-y-3 lg:space-y-4">
       <div className="grid items-start gap-3 lg:gap-4 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)]">
-        <section className="card p-5 sm:p-6">
-          <h2 className="text-[1.75rem] leading-tight">Add liquidity to both pools</h2>
-          <p className="mt-2 text-sm leading-relaxed text-ink-2">
+        <section className="card p-5 sm:p-7">
+          <p className="eyebrow text-ink-2">Liquidity</p>
+          <h2 className="display mt-3 text-[2.25rem] sm:text-[2.75rem]">
+            Add liquidity
+            <br />
+            to both pools
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-ink-2">
             The router splits your {m.symbol} and USDC and places full-range liquidity in the YES pool
             and the NO pool. You own both positions. Conditional tokens the pools do not take come back
             to your wallet. Liquidity providers hold both sides but still carry trading risk.
@@ -128,20 +133,28 @@ function Liquidity({ market: m }: { market: MarketView }) {
             </p>
           ) : (
             <>
-              <div className="mt-5 space-y-4">
+              <div className="mt-6 space-y-4">
                 <AmountField label="USDC" symbol="USDC" value={usdcText} onChange={onUsdc} balance={bal?.usdc} decimals={USDC_DECIMALS} error={usdcErr} />
-                <AmountField label={m.symbol} symbol={m.symbol} value={stockText} onChange={onStock} balance={bal?.stock} decimals={STOCK_DECIMALS} error={stockErr} />
+                <AmountField label={<span className="normal-case">{m.symbol}</span>} symbol={m.symbol} value={stockText} onChange={onStock} balance={bal?.stock} decimals={STOCK_DECIMALS} error={stockErr} />
               </div>
-              <Facts
-                rows={[
-                  ["YES pool price", <span key="y" className="num">{usd(impact?.yes.price)}</span>],
-                  ["NO pool price", <span key="n" className="num">{usd(impact?.no.price)}</span>],
-                  ["Pool fee, all to liquidity providers", <span key="f" className="num">0.15%</span>],
-                ]}
-              />
+              {mid !== undefined && (
+                <p className="mt-2 text-xs leading-relaxed text-ink-2">
+                  Each amount fills the other at the midpoint of the two pool prices, <span className="num">{usd(mid)}</span>.
+                </p>
+              )}
+              <div className="note mt-5 px-4 pb-1 pt-3.5">
+                <p className="eyebrow text-ink-2">Pools</p>
+                <Facts
+                  rows={[
+                    ["YES pool price", <span key="y" className="num">{usd(impact?.yes.price)}</span>],
+                    ["NO pool price", <span key="n" className="num">{usd(impact?.no.price)}</span>],
+                    ["Pool fee, all to liquidity providers", <span key="f" className="num">0.15%</span>],
+                  ]}
+                />
+              </div>
               <div className="mt-6">
                 <ActionGate>
-                  <button className="btn btn-primary w-full" disabled={!ready || tx.busy} onClick={submit}>
+                  <button className="btn btn-primary w-full !min-h-[52px]" disabled={!ready || tx.busy} onClick={submit}>
                     {tx.busy ? "Working…" : step}
                   </button>
                 </ActionGate>
@@ -157,17 +170,17 @@ function Liquidity({ market: m }: { market: MarketView }) {
       </div>
 
       <section className="card overflow-hidden">
-        <div className="p-5 sm:p-6">
-          <h2 className="text-[1.75rem] leading-tight">Your positions</h2>
-          <p className="mt-2 max-w-[70ch] text-sm leading-relaxed text-ink-2">
+        <div className="grid gap-x-12 gap-y-2 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:items-baseline">
+          <h2 className="text-[1.375rem] leading-tight">Your positions</h2>
+          <p className="max-w-[72ch] text-sm leading-relaxed text-ink-2">
             Collecting sends a position's fees to your wallet and leaves the position in place. Removing it returns its conditional tokens and the fees it earned. After the
             outcome, redeem the winning side from the Portfolio page. Removal stays open after the freeze.
           </p>
         </div>
         {!address ? (
-          <p className="border-t border-line-soft p-5 text-sm text-ink-2 sm:px-6">Connect a wallet to see your positions.</p>
+          <p className="note mx-5 mb-5 px-4 py-3.5 text-sm text-ink-2 sm:mx-6 sm:mb-6">Connect a wallet to see your positions.</p>
         ) : open.length === 0 ? (
-          <p className="border-t border-line-soft p-5 text-sm text-ink-2 sm:px-6">
+          <p className="note mx-5 mb-5 px-4 py-3.5 text-sm text-ink-2 sm:mx-6 sm:mb-6">
             {positions
               ? "No open positions in this market from this wallet."
               : positionsFailed

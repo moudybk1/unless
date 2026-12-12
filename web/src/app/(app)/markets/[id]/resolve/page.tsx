@@ -4,13 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { PublicClient } from "viem";
 import { useConnection, usePublicClient } from "wagmi";
-import { WithMarket } from "@/components/app";
+import { RulesList, WithMarket } from "@/components/app";
+import { StatusBadge } from "@/components/ImpactCard";
 import { ActionGate, AddressLink, Facts, TxStatus } from "@/components/ui";
 import { attestedResolverAbi, priceResolverAbi, vaultAbi } from "@/lib/abi";
 import { deployment } from "@/lib/chain";
 import { countdown, usd, utc } from "@/lib/format";
 import { useChainNow, useResolver, useTx } from "@/lib/hooks";
-import { RULES, STATE_LABEL } from "@/lib/markets";
 import { findQualifyingRound, type MarketView, type ResolverInfo } from "@/lib/reads";
 
 const NO_DELAY = 3600; // resolveNo opens one hour after the deadline
@@ -225,17 +225,18 @@ function Resolve({ market: m }: { market: MarketView }) {
   const { data: info } = useResolver(m);
   const tx = useTx();
   const voidAt = m.deadline + VOID_DELAY;
-  const rules = RULES[m.resolverKind];
 
   return (
     <div className="grid items-start gap-3 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
       <section className="card p-5 sm:p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="text-[1.75rem] leading-tight">{m.resolverKind === "price" ? "Chainlink price path" : "Attestation path"}</h2>
-          <span className="badge">
-            {m.state === 0 && <span className="pulse" aria-hidden />}
-            {STATE_LABEL[m.state]}
-          </span>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="eyebrow text-ink-2">Resolution</p>
+            <h2 className="mt-2 text-[1.75rem] leading-tight">
+              {m.resolverKind === "price" ? "Chainlink price path" : "Attestation path"}
+            </h2>
+          </div>
+          <StatusBadge market={m} now={now} />
         </div>
         {m.state !== 0 && (
           <p className="mt-4 note p-4 text-sm leading-relaxed">
@@ -256,36 +257,29 @@ function Resolve({ market: m }: { market: MarketView }) {
         <TxStatus state={tx.state} />
       </section>
 
-      <div className="space-y-3 lg:space-y-4">
-        <section className="card p-5 sm:p-6">
-          <h2 className="eyebrow text-ink-2">Resolution rules</h2>
-          <ul className="mt-3 space-y-3 text-sm leading-relaxed text-ink-2">
-            {rules.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-        </section>
-        <section className="card p-5 sm:p-6">
-          <h2 className="eyebrow text-ink-2">Void</h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-2">{RULES.void}</p>
-          {m.state === 0 && now !== undefined && (
-            <>
-              <p className="mt-3 text-sm text-ink-2">
-                {now > voidAt ? "The market can be voided now." : <>Opens <span className="num">{utc(voidAt)}</span>.</>}
-              </p>
-              <ActionGate quiet>
-                <button
-                  className="btn btn-outline mt-3 w-full"
-                  disabled={now <= voidAt || tx.busy}
-                  onClick={() => tx.send("Void the market", { address: deployment.vault, abi: vaultAbi, functionName: "emergencyVoid", args: [BigInt(m.id)] })}
-                >
-                  Void this market
-                </button>
-              </ActionGate>
-            </>
-          )}
-        </section>
-      </div>
+      {/* The rules and the void action in one column: void is the last rule, so its button follows it. */}
+      <section className="card p-5 sm:p-6">
+        <h2 className="eyebrow text-ink-2">Rules</h2>
+        <div className="mt-1">
+          <RulesList kind={m.resolverKind} />
+        </div>
+        {m.state === 0 && now !== undefined && (
+          <div className="note mt-2 p-4">
+            <p className="text-sm text-ink-2">
+              {now > voidAt ? "The market can be voided now." : <>Void opens <span className="num">{utc(voidAt)}</span>.</>}
+            </p>
+            <ActionGate quiet>
+              <button
+                className="btn btn-sm btn-outline mt-3 w-full"
+                disabled={now <= voidAt || tx.busy}
+                onClick={() => tx.send("Void the market", { address: deployment.vault, abi: vaultAbi, functionName: "emergencyVoid", args: [BigInt(m.id)] })}
+              >
+                Void this market
+              </button>
+            </ActionGate>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

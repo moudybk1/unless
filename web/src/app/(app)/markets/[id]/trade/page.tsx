@@ -106,7 +106,7 @@ function Trade({ market: m, first }: { market: MarketView; first: { side: Side; 
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:gap-4">
       <section className="card p-5 sm:p-7">
         <p className="eyebrow text-ink-2">Conditional trade</p>
-        <h2 className="display mt-3 text-[clamp(2.25rem,4vw,3rem)]">
+        <h2 className="display mt-3 text-[2.25rem] sm:text-[2.75rem]">
           {buying ? "Buy" : "Sell"} {sym}
           <br />
           only if {Y}
@@ -153,7 +153,7 @@ function Trade({ market: m, first }: { market: MarketView; first: { side: Side; 
               />
             </div>
 
-            <h3 className="eyebrow mt-7 text-ink-2">What you hold after the outcome</h3>
+            <h3 className="eyebrow mt-6 text-ink-2">What you hold after the outcome</h3>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {(
                 [
@@ -177,35 +177,32 @@ function Trade({ market: m, first }: { market: MarketView; first: { side: Side; 
               ))}
             </div>
 
+            {/* The receipt for this transaction and the price behind it, in one well. */}
             <div className="note mt-2 px-4 pb-1 pt-3.5">
-              <p className="eyebrow text-ink-2">You receive in this transaction</p>
+              <p className="eyebrow text-ink-2">This transaction</p>
               <Facts
                 rows={[
-                  [`${buying ? sym : "USDC"}-${Y}`, <span key="a" className="num">{fmtOut}</span>],
-                  [`${buying ? "USDC" : sym}-${N}`, <span key="b" className="num">{fmtIn}</span>],
+                  [`You receive ${buying ? sym : "USDC"}-${Y}`, <span key="a" className="num">{fmtOut}</span>],
+                  [`You receive ${buying ? "USDC" : sym}-${N}`, <span key="b" className="num">{fmtIn}</span>],
+                  [`${Y} pool price`, <span key="p" className="num">{usd(state?.price)}</span>],
+                  [
+                    buying ? "You pay per share" : "You receive per share",
+                    <span key="s" className="num">
+                      {usd(perShare)}
+                      {impactPct !== null && (
+                        <span className="block text-xs text-ink-2">{signedPct(impactPct)} incl. 0.15% fee</span>
+                      )}
+                    </span>,
+                  ],
+                  [
+                    "Minimum received (1% tolerance)",
+                    <span key="c" className="num">
+                      {out !== undefined ? amount(minOut(out), outDec, buying ? 6 : 2) : "—"}
+                    </span>,
+                  ],
                 ]}
               />
             </div>
-
-            <h3 className="eyebrow mt-7 text-ink-2">Price</h3>
-            <Facts
-              rows={[
-                [`${Y} pool price`, <span key="a" className="num">{usd(state?.price)}</span>],
-                [
-                  buying ? "You pay per share" : "You receive per share",
-                  <span key="b" className="num">
-                    {usd(perShare)}
-                    {impactPct !== null && <span className="ml-2 text-ink-2">({signedPct(impactPct)} incl. 0.15% fee)</span>}
-                  </span>,
-                ],
-                [
-                  "Minimum received (1% tolerance)",
-                  <span key="c" className="num">
-                    {out !== undefined ? amount(minOut(out), outDec, buying ? 6 : 2) : "—"}
-                  </span>,
-                ],
-              ]}
-            />
             {quote.isError && (
               <p className="error mt-3 text-sm" role="alert">
                 The quote could not be read. The pool may not have enough liquidity for this size.
