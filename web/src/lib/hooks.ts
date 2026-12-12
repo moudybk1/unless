@@ -84,6 +84,9 @@ export function usePositions(m: MarketView | undefined, impact: Impact | undefin
     queryKey: ["positions", m?.id, address, impact?.block.toString()],
     queryFn: () => fetchPositions(client!, m!, address!, impact!),
     enabled: !!client && !!m && !!address && !!impact,
+    // The key follows the price block: keep this wallet's last positions on screen while the next block's load.
+    placeholderData: (prev, prevQuery) =>
+      prevQuery?.queryKey[1] === m?.id && prevQuery?.queryKey[2] === address ? prev : undefined,
   });
 }
 
