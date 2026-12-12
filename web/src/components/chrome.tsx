@@ -13,45 +13,69 @@ import { MARKETS } from "@/lib/markets";
 import { APP_URL, SITE_URL } from "@/lib/site";
 import { AddressLink, ConnectButton, Logo, TxStatus } from "./ui";
 
-/** The app's bar: the landing page's pill bar, hanging from the top edge and staying in view. */
+// Two small drawn marks for the phone's bottom bar: two prices for Markets, a wallet for Portfolio.
+const NAV_ICONS: Record<string, ReactNode> = {
+  "/markets": <path d="M3.25 14V8.5M8 14V2.5M12.75 14V6" strokeLinecap="round" />,
+  "/portfolio": (
+    <>
+      <rect x="1.75" y="3.75" width="12.5" height="9.5" rx="2.25" />
+      <path d="M10.25 8.5h1.5" strokeLinecap="round" />
+    </>
+  ),
+};
+
+/**
+ * The app's bar: the landing page's pill bar, hanging from the top edge and staying in view. On phones
+ * it keeps only the logo and the wallet, like the landing bar, and the two destinations move to a
+ * floating pill bar at the bottom, within reach of a thumb.
+ */
 export function AppHeader() {
   const path = usePathname();
-  const link = (href: string, label: string) => {
+  const link = (href: string, label: string, icon = false) => {
     const active = path === href || path.startsWith(`${href}/`);
     return (
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`pill pill-sm ${active ? "pill-dark" : "hover:bg-ink/[0.06]"}`}
+        className={`pill pill-sm ${icon ? "!px-5" : ""} ${active ? "pill-dark" : "text-ink hover:bg-ink/[0.06]"}`}
       >
+        {icon && (
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+            {NAV_ICONS[href]}
+          </svg>
+        )}
         {label}
       </Link>
     );
   };
   return (
-    <header className="sticky top-0 z-40 px-2.5">
-      <div className="mx-auto flex min-h-[66px] max-w-[1200px] flex-wrap items-center gap-x-2 gap-y-2 rounded-b-panel bg-paper px-3 py-2.5 shadow-[0_14px_30px_-18px_rgb(11_18_32/0.35)] sm:flex-nowrap sm:gap-x-6 sm:px-5">
-        <span className="hidden sm:contents">
-          <Logo tone="light" className="[&_img]:h-7" />
-        </span>
-        {/* On phones the supplied brand icon stands in for the lockup, so the bar keeps one row. */}
-        <Link href={SITE_URL || "/"} aria-label="Unless home" className="shrink-0 sm:hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element -- the brand icon, an SVG */}
-          <img src="/brand/unless-icon-light.svg" alt="" className="size-8" />
-        </Link>
-        <nav aria-label="App" className="flex items-center gap-1">
-          {link("/markets", "Markets")}
-          {link("/portfolio", "Portfolio")}
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="tag hidden border-ink/20 text-ink-2 md:inline-flex">
-            <span className="pulse" aria-hidden />
-            {{ local: "Local sandbox", sepolia: "Base Sepolia", base: "Base" }[NETWORK]}
-          </span>
-          <ConnectButton />
+    <>
+      <header className="sticky top-0 z-40 px-2.5">
+        <div className="mx-auto flex h-[60px] max-w-[1200px] items-center gap-6 rounded-b-panel bg-paper pl-4 pr-2.5 shadow-[0_14px_30px_-18px_rgb(11_18_32/0.35)] sm:h-[66px] sm:px-5">
+          <Logo tone="light" className="[&_img]:h-6 sm:[&_img]:h-7" />
+          <nav aria-label="App" className="hidden items-center gap-1 sm:flex">
+            {link("/markets", "Markets")}
+            {link("/portfolio", "Portfolio")}
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            <span className="tag hidden border-ink/20 text-ink-2 md:inline-flex">
+              <span className="pulse" aria-hidden />
+              {{ local: "Local sandbox", sepolia: "Base Sepolia", base: "Base" }[NETWORK]}
+            </span>
+            <ConnectButton />
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+      <nav
+        aria-label="App"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(14px,env(safe-area-inset-bottom))] sm:hidden"
+      >
+        <div className="pointer-events-auto flex gap-1 rounded-full border border-ink/[0.06] bg-paper/90 p-1 shadow-[0_18px_40px_-12px_rgb(11_18_32/0.45)] backdrop-blur">
+          {link("/markets", "Markets", true)}
+          {link("/portfolio", "Portfolio", true)}
+        </div>
+      </nav>
+    </>
   );
 }
 
@@ -94,7 +118,7 @@ export function SandboxBar() {
             {IS_LOCAL ? "A local fork of Base" : "Base Sepolia, a test network,"} with mock tokens and a mock BTC feed.
             Nothing here is a market price.
           </span>
-          <span className="pill pill-sm pill-line ml-auto">
+          <span className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-ink/30 px-3 text-[13px] font-medium">
             <span className="hidden sm:inline">Test tools</span>
             <span className="sm:hidden">Tools</span>
             <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="transition-transform group-open:rotate-180">

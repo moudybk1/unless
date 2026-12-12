@@ -263,7 +263,7 @@ export function Journey({
           className="pill pill-sm pill-line order-2 text-ink-2 hover:text-ink lg:order-3"
           onClick={() => setHidden(true)}
         >
-          Hide guide
+          Hide<span className="hidden sm:inline">&nbsp;guide</span>
         </button>
         <ol className="order-3 grid w-full grid-cols-5 gap-1.5 pt-1.5 sm:gap-2 lg:order-2 lg:w-auto lg:flex-1">
           {j.steps.map((s, i) => (

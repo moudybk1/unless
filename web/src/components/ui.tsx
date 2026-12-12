@@ -44,13 +44,7 @@ export function ConnectButton({ tone = "dark" }: { tone?: "dark" | "light" }) {
         if (!account)
           return (
             <button className={cls} onClick={openConnectModal}>
-              {dark ? (
-                <span>
-                  Connect<span className="hidden sm:inline">&nbsp;wallet</span>
-                </span>
-              ) : (
-                "Connect wallet to continue"
-              )}
+              {dark ? "Connect wallet" : "Connect wallet to continue"}
             </button>
           );
         if (chain?.unsupported)
@@ -62,9 +56,8 @@ export function ConnectButton({ tone = "dark" }: { tone?: "dark" | "light" }) {
         return (
           <button className={cls} onClick={openAccountModal}>
             <span className="pulse" aria-hidden />
-            {/* Phones get the last four characters only, so the app bar keeps one row. */}
             <span className="num">
-              <span className="hidden sm:inline">{account.address.slice(0, 6)}</span>…{account.address.slice(-4)}
+              {account.address.slice(0, 6)}…{account.address.slice(-4)}
             </span>
           </button>
         );

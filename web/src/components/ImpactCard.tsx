@@ -276,14 +276,14 @@ export function ImpactCard({
               <Readout
                 label="If YES"
                 value={usd(impact.yes.price)}
-                sub={`15-min avg ${usd(impact.yes.avg)}`}
+                sub={`15m avg ${usd(impact.yes.avg)}`}
                 tone={`on-cobalt bg-cobalt text-white ${buy ? "hover:bg-cobalt-ink" : ""}`}
                 {...side("yes")}
               />
               <Readout
                 label="If NO"
                 value={usd(impact.no.price)}
-                sub={`15-min avg ${usd(impact.no.avg)}`}
+                sub={`15m avg ${usd(impact.no.avg)}`}
                 tone={`on-dark bg-obsidian text-alabaster ${buy ? "hover:bg-obsidian-2" : ""}`}
                 {...side("no")}
               />

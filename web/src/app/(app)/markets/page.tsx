@@ -54,8 +54,8 @@ function MarketCard({ m }: { m: MarketView }) {
         <SideChoice market={m} impact={impact} open={open} compact />
       </div>
       <div className="flex items-center justify-between gap-3 px-3 pb-1.5 pt-3 sm:px-3.5">
-        <span className="text-[13px] text-ink-2">Gap between the prices</span>
-        <span className="num rounded-full bg-cyan px-2.5 py-0.5 text-[13px] font-medium text-ink">
+        <span className="min-w-0 text-[13px] leading-snug text-ink-2">Gap between the prices</span>
+        <span className="num shrink-0 whitespace-nowrap rounded-full bg-cyan px-2.5 py-0.5 text-[13px] font-medium text-ink">
           {impact ? `${signedUsd(impact.impactUsd)} · ${signedPct(impact.impactPct)}` : "—"}
         </span>
       </div>
@@ -68,10 +68,12 @@ function Home({ markets }: { markets: MarketView[] }) {
   const openCount = markets.filter((m) => marketStatus(m, now).key === "open").length;
   return (
     <div className={`${page} pt-6`}>
-      <section className="grain relative isolate overflow-hidden rounded-frame px-6 pb-28 pt-10 sm:px-10">
+      <section className="grain relative isolate overflow-hidden rounded-frame px-5 pb-28 pt-8 sm:px-10 sm:pt-10">
         {SKY_BANNER}
-        <h1 className="display max-w-[20ch] text-[2.5rem] sm:text-[3.5rem] lg:max-w-none">Choose an event. Take a side.</h1>
-        <p className="mt-4 max-w-[64ch] text-base leading-relaxed sm:text-[17px]">
+        <h1 className="display text-[2.125rem] sm:text-[3.5rem]">
+          <span className="block lg:inline">Choose an event.</span> Take a side.
+        </h1>
+        <p className="mt-4 max-w-[64ch] text-[15px] leading-relaxed sm:text-[17px]">
           Each market prices a tokenized stock twice: once if the event happens and once if it does not. Buy on one
           side, and you hold the stock only in that case.
         </p>
@@ -81,7 +83,7 @@ function Home({ markets }: { markets: MarketView[] }) {
             {openCount} {openCount === 1 ? "market" : "markets"} open
           </span>
           <Link href="/guide" className="tag border-ink/25 bg-paper/75 text-ink backdrop-blur hover:bg-paper">
-            Read the tester guide
+            Tester guide
           </Link>
         </div>
       </section>
