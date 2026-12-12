@@ -97,6 +97,8 @@ app matches each market's copy to it by symbol. Then deploy the app as described
 | `NEXT_PUBLIC_RPC_URL` | A Base RPC URL that serves `eth_getLogs` |
 | `NEXT_PUBLIC_BUILDER_CODE` | Optional. A Base Builder Code, added to every transaction |
 | `NEXT_PUBLIC_WC_PROJECT_ID` | Optional. Adds WalletConnect to the wallet list |
+| `NEXT_PUBLIC_APP_URL` | Optional. The app's own address, such as `https://app.unlesss.fun` |
+| `NEXT_PUBLIC_SITE_URL` | Optional. The landing page's address. Set it together with `NEXT_PUBLIC_APP_URL` |
 
 The US geofence reads Cloudflare's `cf-ipcountry` header, or `x-vercel-ip-country` on Vercel.
 

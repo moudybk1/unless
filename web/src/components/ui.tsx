@@ -9,11 +9,12 @@ import { explorerUrl } from "@/lib/chain";
 import { amount as fmtAmount, errorText, shortAddress } from "@/lib/format";
 import { saveAttestation, useAttested, type TxState } from "@/lib/hooks";
 import { ATTESTATION_STATEMENT } from "@/lib/markets";
+import { SITE_URL } from "@/lib/site";
 
 /** Official horizontal lockup, never redrawn. `tone` is the surface it sits on. */
 export function Logo({ tone, className = "" }: { tone: "light" | "dark"; className?: string }) {
   return (
-    <Link href="/" aria-label="Unless home" className={`inline-flex shrink-0 ${className}`}>
+    <Link href={SITE_URL || "/"} aria-label="Unless home" className={`inline-flex shrink-0 ${className}`}>
       <Image
         src={tone === "light" ? "/brand/unless-logo-light.png" : "/brand/unless-logo-dark.png"}
         alt="Unless"

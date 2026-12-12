@@ -10,6 +10,7 @@ import { deployment, IS_DEPLOYED, IS_LOCAL, IS_SANDBOX, NETWORK } from "@/lib/ch
 import { usd } from "@/lib/format";
 import { mintTestTokens, useResolver, useMarkets, useTx } from "@/lib/hooks";
 import { MARKETS } from "@/lib/markets";
+import { APP_URL, SITE_URL } from "@/lib/site";
 import { AddressLink, ConnectButton, Logo, TxStatus } from "./ui";
 
 /** The app's bar: the landing page's pill bar, hanging from the top edge and staying in view. */
@@ -34,7 +35,7 @@ export function AppHeader() {
           <Logo tone="light" className="[&_img]:h-7" />
         </span>
         {/* On phones the supplied brand icon stands in for the lockup, so the bar keeps one row. */}
-        <Link href="/" aria-label="Unless home" className="shrink-0 sm:hidden">
+        <Link href={SITE_URL || "/"} aria-label="Unless home" className="shrink-0 sm:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- the brand icon, an SVG */}
           <img src="/brand/unless-icon-light.svg" alt="" className="size-8" />
         </Link>
@@ -201,20 +202,20 @@ export function Footer({ lead }: { lead?: ReactNode }) {
     [
       "Product",
       [
-        ["/#markets", "Launch markets"],
-        ["/#how", "How it works"],
-        ["/#limits", "Rules and limits"],
-        ["/#faq", "Questions"],
-        ["/guide", "Tester guide"],
+        [`${SITE_URL}/#markets`, "Launch markets"],
+        [`${SITE_URL}/#how`, "How it works"],
+        [`${SITE_URL}/#limits`, "Rules and limits"],
+        [`${SITE_URL}/#faq`, "Questions"],
+        [`${APP_URL}/guide`, "Tester guide"],
       ],
     ],
-    ["Markets", MARKETS.map((m) => [`/markets/${m.id}`, m.symbol])],
+    ["Markets", MARKETS.map((m) => [`${APP_URL}/markets/${m.id}`, m.symbol])],
     [
       "App",
       [
-        ["/markets", "All markets"],
-        ["/portfolio", "Portfolio"],
-        ["/usage", "Usage"],
+        [`${APP_URL}/markets`, "All markets"],
+        [`${APP_URL}/portfolio`, "Portfolio"],
+        [`${APP_URL}/usage`, "Usage"],
         ["/api/impact", "Causal impact JSON"],
       ],
     ],

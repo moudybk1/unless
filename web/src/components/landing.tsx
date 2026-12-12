@@ -9,6 +9,7 @@ import { IS_LOCAL, IS_SANDBOX } from "@/lib/chain";
 import { amount, countdown, signedPct, signedUsd, usd } from "@/lib/format";
 import { useChainNow, useImpact, useMarkets } from "@/lib/hooks";
 import { MARKETS, marketMeta, type MarketMeta } from "@/lib/markets";
+import { APP_URL } from "@/lib/site";
 import { STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/math";
 import { quoteExactIn, type MarketView } from "@/lib/reads";
 import { ImpactScale, marketStatus, useQuestion } from "./ImpactCard";
@@ -103,7 +104,7 @@ export function LiveWindow() {
           ))}
         </div>
         <Link
-          href={`/markets/${MARKETS[active].id}`}
+          href={`${APP_URL}/markets/${MARKETS[active].id}`}
           className="group ml-auto hidden items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2 hover:text-ink sm:inline-flex"
         >
           Open the market <Arrow />
@@ -233,10 +234,10 @@ function Bento({ market, delay }: { market: MarketView; delay: number }) {
           Buy {meta.symbol} only if {afterIf(meta.shortQuestion)}
         </p>
         <div className="mt-auto flex flex-wrap gap-2.5 pt-6">
-          <Link href={`/markets/${meta.id}/trade`} className="pill pill-dark group">
+          <Link href={`${APP_URL}/markets/${meta.id}/trade`} className="pill pill-dark group">
             Trade {meta.symbol} <Arrow />
           </Link>
-          <Link href={`/markets/${meta.id}`} className="pill pill-line">
+          <Link href={`${APP_URL}/markets/${meta.id}`} className="pill pill-line">
             Read the rules
           </Link>
         </div>
@@ -322,7 +323,7 @@ function TableRow({ meta, market, now }: { meta: MarketMeta; market: MarketView 
     <tr className="transition-colors hover:bg-white/[0.04]">
       <td className={`${td} num text-cyan`}>#{meta.id}</td>
       <td className={td}>
-        <Link href={`/markets/${meta.id}`} className="-my-2.5 inline-block py-2.5 font-display text-lg font-semibold hover:underline">
+        <Link href={`${APP_URL}/markets/${meta.id}`} className="-my-2.5 inline-block py-2.5 font-display text-lg font-semibold hover:underline">
           {meta.symbol}
         </Link>
         <div className="text-xs text-mist">{meta.company}</div>

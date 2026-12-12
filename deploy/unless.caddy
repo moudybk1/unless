@@ -1,12 +1,13 @@
 # Unless on the VPS, behind Cloudflare (DNS proxied, SSL/TLS mode "Full (strict)").
 # Goes in /etc/caddy/conf.d/unless.caddy, which the main Caddyfile imports. For another domain, replace
-# unlesss.fun (four places). Then: caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+# unlesss.fun throughout. Then: caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
 #
 # The certificate is a Cloudflare Origin Certificate: Let's Encrypt cannot validate a site that only
 # answers Cloudflare. Cloudflare's address ranges are from cloudflare.com/ips-v4 and ips-v6 (10 Dec 2026);
 # check that page now and then.
 
-unlesss.fun {
+# app.unlesss.fun is the same Next.js app; its config decides which pages each host shows.
+unlesss.fun, app.unlesss.fun {
 	tls /etc/caddy/certs/unless.pem /etc/caddy/certs/unless.key
 
 	# Only Cloudflare may connect. Anyone else could skip the cf-ipcountry header the US geofence reads.

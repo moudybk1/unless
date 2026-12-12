@@ -6,6 +6,7 @@ import { Arrow, Figures, LiveWindow, MarketTable, NavMenu } from "@/components/l
 import { Motion } from "@/components/motion";
 import { Logo } from "@/components/ui";
 import { MARKETS, RULES } from "@/lib/markets";
+import { APP_URL } from "@/lib/site";
 
 const wrap = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 const h2 = "display mt-5 text-[clamp(2.5rem,5.4vw,4.5rem)]";
@@ -140,7 +141,7 @@ function Closing() {
           Connect a wallet on Base, pick one of the three markets and buy the stock in the outcome you expect.
           You need a few USDC and a little ETH for gas.
         </p>
-        <Link href="/markets" className="pill pill-light group mt-8">
+        <Link href={`${APP_URL}/markets`} className="pill pill-light group mt-8">
           Launch app <Arrow />
         </Link>
         <p className="eyebrow mt-4 text-alabaster/75">Not available to US residents</p>
@@ -168,7 +169,7 @@ export default function Home() {
           </nav>
           <div className="ml-auto flex items-center gap-2 text-ink">
             <NavMenu sections={SECTIONS} />
-            <Link href="/markets" className="pill pill-sm pill-dark">
+            <Link href={`${APP_URL}/markets`} className="pill pill-sm pill-dark">
               Launch app
             </Link>
           </div>
@@ -192,7 +193,7 @@ export default function Home() {
               you bought at the YES market price.
             </p>
             <div style={d(0.55)} className="intro mt-8 flex flex-wrap justify-center gap-2.5">
-              <Link href="/markets" className="pill pill-dark group">
+              <Link href={`${APP_URL}/markets`} className="pill pill-dark group">
                 Launch app <Arrow />
               </Link>
               <a href="#how" className="pill pill-line">
@@ -247,7 +248,7 @@ export default function Home() {
           </p>
           <div data-reveal className="mx-auto mt-9 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-tile bg-paper p-2">
             {MARKETS.map((m) => (
-              <Link key={m.id} href={`/markets/${m.id}`} className="pill pill-line border-ink/20">
+              <Link key={m.id} href={`${APP_URL}/markets/${m.id}`} className="pill pill-line border-ink/20">
                 <span className="font-display font-semibold">{m.symbol}</span>
                 <span className="text-ink-2">{m.company}</span>
               </Link>
@@ -265,7 +266,7 @@ export default function Home() {
               The MSTRc market resolves first, straight from a Chainlink feed. The NVDAc and TSLAc markets run into
               2027 and are reported by the team.
             </p>
-            <Link href="/markets" className="pill pill-line group mt-6">
+            <Link href={`${APP_URL}/markets`} className="pill pill-line group mt-6">
               All markets <Arrow />
             </Link>
           </Head>
@@ -281,7 +282,7 @@ export default function Home() {
               The impact card reads two Uniswap v4 pools and one Chainlink feed. Here they are for{" "}
               {MARKETS[0].symbol}, read live from the chain.
             </p>
-            <Link href={`/markets/${MARKETS[0].id}`} className="pill pill-line group mt-6">
+            <Link href={`${APP_URL}/markets/${MARKETS[0].id}`} className="pill pill-line group mt-6">
               Open the {MARKETS[0].symbol} market <Arrow />
             </Link>
           </Head>
@@ -299,7 +300,7 @@ export default function Home() {
               Four contracts on Base do the work: a vault, a Uniswap v4 hook, a router and a resolver for each
               market.
             </p>
-            <Link href="/markets" className="pill pill-dark group mt-8">
+            <Link href={`${APP_URL}/markets`} className="pill pill-dark group mt-8">
               Launch app <Arrow />
             </Link>
             <p className="eyebrow mt-4 text-ink-2">A wallet on Base · a few USDC · a little ETH</p>
@@ -355,10 +356,10 @@ export default function Home() {
             <p className="eyebrow text-ink-2">Questions</p>
             <h2 className={h2}>What people ask before they trade</h2>
             <div className="mt-8 flex flex-wrap gap-2.5">
-              <Link href="/markets" className="pill pill-dark group">
+              <Link href={`${APP_URL}/markets`} className="pill pill-dark group">
                 Launch app <Arrow />
               </Link>
-              <Link href="/portfolio" className="pill pill-line">
+              <Link href={`${APP_URL}/portfolio`} className="pill pill-line">
                 Portfolio
               </Link>
             </div>

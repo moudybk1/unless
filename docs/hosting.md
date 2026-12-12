@@ -9,8 +9,8 @@ leave out.
 ## Set up Cloudflare once
 
 1. Add the domain to Cloudflare.
-2. Create an `A` record for the domain that points to the server and a `CNAME` for `www` that points to
-   the domain, both proxied.
+2. Create an `A` record for the domain that points to the server, and `CNAME` records for `www` and
+   `app` that point to the domain, all proxied.
 3. Set SSL/TLS to **Full (strict)**.
 4. Under SSL/TLS, Origin Server, create a certificate for the domain and `*.domain`. Keep the
    certificate and its private key for the server.
@@ -51,6 +51,16 @@ shown at the top of the script. It copies `web/`, builds it on the server as the
 restarts the app. Next.js bakes `NEXT_PUBLIC_` values in at build time, so change
 `/etc/unless/web.env` before you deploy.
 
+## The app on a subdomain
+
+The landing page can stay on the domain while the app runs on `app.<domain>`. The Caddy site already
+answers both names. Set `NEXT_PUBLIC_APP_URL=https://app.<domain>` and
+`NEXT_PUBLIC_SITE_URL=https://<domain>` in `/etc/unless/web.env` and deploy. Links on the landing page then
+open the app on the subdomain, the subdomain's root opens the markets, and app pages asked for on the
+domain move to the subdomain. With either variable missing, one host serves everything.
+
+## Keeper
+
 Start the keeper once the markets are listed in `web/src/lib/deployments/base.json`.
 
 ```bash
@@ -60,7 +70,7 @@ journalctl -u unless-keeper -f
 
 ## Check
 
-- The domain opens the app.
+- The domain opens the landing page, and `app.<domain>` opens the markets when the subdomain is set.
 - A direct call to the server is refused with a 403:
   `curl -k --resolve <domain>:443:<server> https://<domain>/`
 - From a US address, `/markets` shows "Not available in your region". On the server this prints 451:
