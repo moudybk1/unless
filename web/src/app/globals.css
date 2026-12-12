@@ -1,0 +1,533 @@
+@import "tailwindcss";
+
+/* Unless brand tokens (Unless_Brand_Identity_ChakraPetch/04_Developer_Design_Tokens). */
+@theme {
+  --color-obsidian: #0b1220;
+  --color-obsidian-2: #111c31;
+  --color-cobalt: #1d5bff;
+  --color-cobalt-ink: #1647d9; /* hover and pressed */
+  --color-cobalt-tint: #e1e9ff; /* quiet cobalt field on light */
+  --color-cobalt-pale: #c9d8ff; /* a second, stronger cobalt field for landing cards */
+  --color-cobalt-light: #7ea2ff; /* Cobalt as text on Obsidian, 7.6:1 */
+  --color-alabaster: #f4f7fa;
+  --color-paper: #ffffff;
+  --color-steel: #64748b;
+  --color-cyan: #00b8d9;
+  --color-ink: #0b1220;
+  --color-ink-2: #4b596f; /* secondary text on light: Steel pulled toward Obsidian for 4.5:1 */
+  --color-mist: #a9b4c4; /* secondary text on Obsidian */
+  --color-line: rgb(100 116 139 / 0.28);
+  --color-line-soft: rgb(11 18 32 / 0.12);
+
+  --font-display: var(--font-funnel-display), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-funnel-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --radius-badge: 4px; /* the square error mark */
+  --radius-panel: 20px; /* landing cards inside the live window, and the nav bar */
+  --radius-tile: 24px; /* landing figure and rule cards */
+  --radius-frame: 28px; /* landing hero, live window, market table, closing card, footer */
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-lift: 0 18px 40px -18px rgb(11 18 32 / 0.45), 0 2px 6px -2px rgb(11 18 32 / 0.2);
+}
+
+@layer base {
+  html {
+    background: var(--color-alabaster);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+    scrollbar-color: var(--color-steel) var(--color-alabaster);
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+  ::selection {
+    background: var(--color-cobalt);
+    color: var(--color-alabaster);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .on-dark:focus-visible,
+  .on-dark :focus-visible {
+    outline-color: var(--color-cyan);
+  }
+  /* Cyan is 2.2:1 on Cobalt; Alabaster is 4.9:1. */
+  .on-cobalt:focus-visible,
+  .on-cobalt :focus-visible {
+    outline-color: var(--color-alabaster);
+  }
+  /* A white window sitting inside a dark or Cobalt field takes the light-surface ring back. */
+  .on-light :focus-visible {
+    outline-color: var(--color-cobalt);
+  }
+  .on-cobalt ::selection {
+    background: var(--color-alabaster);
+    color: var(--color-cobalt);
+  }
+  input,
+  textarea {
+    caret-color: var(--color-cobalt);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  dialog::backdrop {
+    background: rgb(11 18 32 / 0.6);
+  }
+}
+
+@layer components {
+  /* Prices, amounts, addresses, countdowns. */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "zero" 1;
+  }
+
+  /* App buttons share the landing's language: full pills, Funnel Sans 500, sentence case. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 0.16s,
+      border-color 0.16s,
+      color 0.16s,
+      transform 0.16s var(--ease-out-expo);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+  }
+  /* The main action: Obsidian, turning Cobalt on hover, like the landing's dark pill. */
+  .btn-primary {
+    background: var(--color-obsidian);
+    color: var(--color-alabaster);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-cobalt);
+  }
+  /* An action taken on the YES side. */
+  .btn-yes {
+    background: var(--color-cobalt);
+    color: #fff;
+  }
+  .btn-yes:hover:not(:disabled) {
+    background: var(--color-cobalt-ink);
+  }
+  .btn-outline {
+    border-color: currentColor;
+    color: var(--color-ink);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: rgb(11 18 32 / 0.06);
+  }
+  /* An action taken on the NO side, and sandbox tools: Obsidian that stays Obsidian. */
+  .btn-ink {
+    background: var(--color-obsidian);
+    color: var(--color-alabaster);
+  }
+  .btn-ink:hover:not(:disabled) {
+    background: var(--color-obsidian-2);
+  }
+  .btn-sm {
+    min-height: 36px;
+    padding: 0 0.875rem;
+    font-size: 0.8125rem;
+  }
+  @media (pointer: coarse) {
+    .btn-sm {
+      min-height: 44px;
+    }
+  }
+
+  /* Marketing buttons: soft pills in sentence case, after the Solais reference. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0 1.125rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 0.16s,
+      border-color 0.16s,
+      color 0.16s;
+  }
+  .pill-dark {
+    background: var(--color-obsidian);
+    color: var(--color-alabaster);
+  }
+  .pill-dark:hover {
+    background: var(--color-cobalt);
+  }
+  .pill-line {
+    border-color: currentColor;
+  }
+  .pill-line:hover {
+    background: rgb(11 18 32 / 0.06);
+  }
+  .on-dark .pill-line:hover,
+  .on-cobalt .pill-line:hover {
+    background: rgb(244 247 250 / 0.12);
+  }
+  .pill-light {
+    background: var(--color-alabaster);
+    color: var(--color-ink);
+  }
+  .pill-light:hover {
+    background: #fff;
+  }
+  .pill-sm {
+    min-height: 32px;
+    padding: 0 0.875rem;
+    font-size: 0.8125rem;
+  }
+  @media (pointer: coarse) {
+    .pill,
+    .pill-sm {
+      min-height: 44px;
+    }
+  }
+
+  /* A small outline label inside a card. */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 28px;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  /* Small spaced label above a marketing heading. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Large display type: Funnel Display set tight, after the reference's big light headlines. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+
+  /* Paper grain over the painted landscape. */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.22;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* FAQ: the plus turns into a cross when an answer is open. */
+  details[open] > summary .faq-mark {
+    transform: rotate(45deg);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* App panels: white, softly rounded, with a hairline only strong enough to hold on Alabaster. */
+  .card {
+    background: var(--color-paper);
+    border: 1px solid rgb(11 18 32 / 0.06);
+    border-radius: var(--radius-tile, 24px);
+  }
+
+  /* A quiet well inside a card: notices, quoted text, a receipt. */
+  .note {
+    border-radius: 16px;
+    background: var(--color-alabaster);
+  }
+
+  /* An outlined block inside a card, for a group of actions. */
+  .box {
+    border-radius: var(--radius-panel, 20px);
+    border: 1px solid rgb(11 18 32 / 0.1);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 28px;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 56px;
+    padding: 0 1rem;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    background: var(--color-alabaster);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.25rem;
+    transition:
+      border-color 0.16s,
+      background-color 0.16s;
+  }
+  .field::placeholder {
+    color: var(--color-ink-2);
+  }
+  .field:hover {
+    border-color: var(--color-line);
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 0;
+    border-color: var(--color-cobalt);
+    background: var(--color-paper);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+
+  /* Errors stay inside the brand palette: Obsidian text behind a drawn warning mark. */
+  .error {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+  .error::before {
+    content: "!";
+    display: inline-block;
+    width: 1.125rem;
+    margin-right: 0.5rem;
+    border-radius: var(--radius-badge);
+    background: var(--color-ink);
+    color: var(--color-alabaster);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    text-align: center;
+  }
+
+  /* Live on-chain pulse. */
+  .pulse {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-cyan);
+    flex: none;
+  }
+  .pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid var(--color-cyan);
+    animation: pulse 2.4s var(--ease-out-expo) infinite;
+  }
+
+  /* Scale markers slide from the middle to their measured position, on load and on each update. */
+  .marker,
+  .span-bar {
+    transition-duration: 0.9s;
+    transition-timing-function: var(--ease-out-expo);
+  }
+  @starting-style {
+    .marker {
+      left: 50% !important;
+    }
+    .span-bar {
+      left: 50% !important;
+      width: 0 !important;
+    }
+  }
+
+  .skeleton {
+    border-radius: 16px;
+    background: currentColor;
+    opacity: 0.12;
+  }
+}
+
+/* ---------- Landing motion, after the Solais reference ---------- */
+
+/* Intro on load: the nav drops in, then the hero lines lift out of a blur one after another. */
+@keyframes intro {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(20px);
+  }
+}
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes nav-drop {
+  from {
+    transform: translateY(-110%);
+  }
+}
+.intro {
+  animation: intro 1s var(--ease-out-expo) var(--d, 0s) both;
+}
+.intro-rise {
+  animation: intro-rise 1.2s var(--ease-out-expo) var(--d, 0s) both;
+}
+.nav-drop {
+  animation: nav-drop 1s var(--ease-out-expo) 0.1s both;
+}
+
+/* Cards inside the live window rise one after another; they replay when the market changes. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both;
+}
+
+/* App pages: each block of a page rises into place when the page opens. */
+.app-enter > * {
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.app-enter > *:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.app-enter > *:nth-child(n + 3) {
+  animation-delay: 0.12s;
+}
+
+/* Scroll reveals, set up only once motion.tsx has run. */
+.motion [data-reveal] {
+  transition:
+    opacity 0.9s var(--ease-out-expo) var(--d, 0s),
+    transform 0.9s var(--ease-out-expo) var(--d, 0s);
+}
+.motion [data-reveal]:not(.in) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* The statement sharpens word by word as it scrolls through the viewport (--p from motion.tsx). */
+.motion .word {
+  --t: clamp(0, (var(--p, 0) * (var(--n) + 3) - var(--i)) / 3, 1);
+  opacity: calc(0.16 + 0.84 * var(--t));
+  filter: blur(calc((1 - var(--t)) * 6px));
+}
+
+/* The how-it-works line fills as the steps scroll past. */
+.motion .progress-fill {
+  transform: scaleY(var(--p, 0));
+}
+
+/* Names drifting along the bottom of the hero. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+.marquee > * {
+  animation: marquee 64s linear infinite;
+}
+
+/* FAQ answers open and close smoothly where the browser can animate to auto height. */
+@supports (interpolate-size: allow-keywords) {
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.45s var(--ease-out-expo),
+      content-visibility 0.45s allow-discrete;
+  }
+  .faq details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

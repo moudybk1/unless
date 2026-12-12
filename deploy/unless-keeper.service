@@ -1,0 +1,22 @@
+# /etc/systemd/system/unless-keeper.service: resolves the price-path market from the Chainlink feed.
+# Enable it only once the markets are in web/src/lib/deployments/base.json.
+[Unit]
+Description=Unless keeper
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=unless
+Group=unless
+WorkingDirectory=/opt/unless/web
+EnvironmentFile=/etc/unless/keeper.env
+ExecStart=/usr/bin/node scripts/keeper.mjs
+Restart=always
+RestartSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

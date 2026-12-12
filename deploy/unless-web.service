@@ -1,0 +1,21 @@
+# /etc/systemd/system/unless-web.service: the Unless web app on 127.0.0.1:3500, behind Caddy.
+[Unit]
+Description=Unless web app (Next.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=unless
+Group=unless
+WorkingDirectory=/opt/unless/web
+EnvironmentFile=/etc/unless/web.env
+ExecStart=/usr/bin/node node_modules/.bin/next start -H 127.0.0.1 -p 3500
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

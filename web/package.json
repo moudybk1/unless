@@ -1,0 +1,42 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test src/lib/math.test.ts src/lib/abi.test.ts src/lib/tokens.test.ts src/lib/logs.test.ts src/lib/format.test.ts src/lib/usage.test.ts src/middleware.test.mjs scripts/keeper.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "keeper": "node scripts/keeper.mjs",
+    "rehearse:sim": "node scripts/rehearsal-sim.mjs"
+  },
+  "dependencies": {
+    "@base-org/account": "^2.6.0",
+    "@metamask/connect-evm": "^2.1.1",
+    "@rainbow-me/rainbowkit": "^2.2.11",
+    "@tanstack/react-query": "^5.108.7",
+    "@walletconnect/ethereum-provider": "^2.26.1",
+    "lenis": "^1.3.30",
+    "next": "15.5.29",
+    "ox": "^1.9.3",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "viem": "^2.58.10",
+    "wagmi": "^3.7.12"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "@rainbow-me/rainbowkit": {
+      "wagmi": "$wagmi",
+      "cuer": "0.0.4"
+    }
+  }
+}

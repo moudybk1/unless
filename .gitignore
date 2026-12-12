@@ -1,0 +1,5 @@
+.DS_Store
+.env*
+
+# Left behind by forge script runs
+*.recovery.lock
